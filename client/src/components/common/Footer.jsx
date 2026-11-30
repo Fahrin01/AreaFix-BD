@@ -1,0 +1,22 @@
+export default function Footer() {
+  return (
+    <footer className="bg-slate-900 text-slate-300 mt-16">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 grid grid-cols-1 md:grid-cols-2 gap-8 text-sm">
+        <div>
+          <div className="text-white font-bold text-lg mb-2">AreaFix BD</div>
+          <p className="text-slate-400">
+            Turning local problems into understandable data and tracking real solutions,
+            area by area across Bangladesh.
+          </p>
+        </div>
+        <div>
+          <div className="text-white font-semibold mb-2">Project</div>
+          <p className="text-slate-400">A university civic-tech project.</p>
+        </div>
+      </div>
+      <div className="border-t border-slate-800 py-4 text-center text-xs text-slate-500">
+        © {new Date().getFullYear()} AreaFix BD. Built as an academic project.
+      </div>
+    </footer>
+  );
+}
