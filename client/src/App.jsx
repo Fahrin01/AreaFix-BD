@@ -1,9 +1,13 @@
 import { Routes, Route } from "react-router-dom";
 import Navbar from "./components/common/Navbar.jsx";
 import Footer from "./components/common/Footer.jsx";
+import ProtectedRoute from "./components/common/ProtectedRoute.jsx";
+
 import Home from "./pages/Home.jsx";
+import Login from "./pages/Login.jsx";
+import Register from "./pages/Register.jsx";
 import NotFound from "./pages/NotFound.jsx";
-import ComingSoon from "./pages/ComingSoon.jsx";
+import Dashboard from "./pages/Dashboard.jsx";
 
 export default function App() {
   return (
@@ -12,8 +16,17 @@ export default function App() {
       <main className="flex-1">
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route path="/login" element={<ComingSoon title="Login" phase="Phase 2" />} />
-          <Route path="/register" element={<ComingSoon title="Register" phase="Phase 2" />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+
+          <Route
+            path="/dashboard"
+            element={
+              <ProtectedRoute>
+                <Dashboard />
+              </ProtectedRoute>
+            }
+          />
 
           <Route path="*" element={<NotFound />} />
         </Routes>

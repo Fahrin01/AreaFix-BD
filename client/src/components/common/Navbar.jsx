@@ -1,9 +1,17 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { MapPinned, Menu } from "lucide-react";
 import { useState } from "react";
+import { useAuth } from "../../context/AuthContext.jsx";
 
 export default function Navbar() {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
   const [open, setOpen] = useState(false);
+
+  function handleLogout() {
+    logout();
+    navigate("/");
+  }
 
   return (
     <header className="sticky top-0 z-50 bg-white border-b border-slate-200">
@@ -14,15 +22,31 @@ export default function Navbar() {
         </Link>
 
         <div className="hidden md:flex items-center gap-3">
-          <Link to="/login" className="text-sm font-medium text-slate-600 hover:text-brand-700">
-            Login
-          </Link>
-          <Link
-            to="/register"
-            className="px-4 py-2 rounded-full bg-brand-600 text-white text-sm font-semibold hover:bg-brand-700"
-          >
-            Register
-          </Link>
+          {user ? (
+            <>
+              <Link to="/dashboard" className="text-sm font-medium text-slate-600 hover:text-brand-700">
+                Dashboard
+              </Link>
+              <button
+                onClick={handleLogout}
+                className="text-sm font-medium text-slate-500 hover:text-red-600"
+              >
+                Logout
+              </button>
+            </>
+          ) : (
+            <>
+              <Link to="/login" className="text-sm font-medium text-slate-600 hover:text-brand-700">
+                Login
+              </Link>
+              <Link
+                to="/register"
+                className="px-4 py-2 rounded-full bg-brand-600 text-white text-sm font-semibold hover:bg-brand-700"
+              >
+                Register
+              </Link>
+            </>
+          )}
         </div>
 
         <button className="md:hidden p-2" onClick={() => setOpen((o) => !o)}>
@@ -32,12 +56,25 @@ export default function Navbar() {
 
       {open && (
         <div className="md:hidden border-t border-slate-200 px-4 py-3 space-y-2">
-          <Link to="/login" className="block py-1 text-slate-700" onClick={() => setOpen(false)}>
-            Login
-          </Link>
-          <Link to="/register" className="block py-1 text-brand-700 font-semibold" onClick={() => setOpen(false)}>
-            Register
-          </Link>
+          {user ? (
+            <>
+              <Link to="/dashboard" className="block py-1 text-slate-700" onClick={() => setOpen(false)}>
+                Dashboard
+              </Link>
+              <button onClick={handleLogout} className="block py-1 text-red-600">
+                Logout
+              </button>
+            </>
+          ) : (
+            <>
+              <Link to="/login" className="block py-1 text-slate-700" onClick={() => setOpen(false)}>
+                Login
+              </Link>
+              <Link to="/register" className="block py-1 text-brand-700 font-semibold" onClick={() => setOpen(false)}>
+                Register
+              </Link>
+            </>
+          )}
         </div>
       )}
     </header>
