@@ -56,3 +56,28 @@ npm run dev
 
 The app opens on `http://localhost:5173`.
 
+## Demo accounts
+
+> **Warning:** `npm run seed` deletes all existing users, areas, categories,
+> reports, comments, votes and notifications in the database set by
+> `MONGO_URI` in `server/.env`, then adds the demo data. Never run it against
+> a database that has data you want to keep.
+
+Run this once, from inside `server/`, after your `.env` is set up and MongoDB
+is reachable:
+
+```bash
+npm run seed
+```
+
+This wipes and repopulates the database with demo data and prints all demo
+account credentials. All seeded accounts use the password `Password123`:
+
+| Role       | Email                        |
+|------------|------------------------------|
+| Admin      | admin@areafixbd.com          |
+| Moderator  | moderator1@areafixbd.com, moderator2@areafixbd.com |
+| Authority  | authority1@areafixbd.com, authority2@areafixbd.com |
+| User       | user1@areafixbd.com ... user10@areafixbd.com |
+
+**This is demo/seed data for development and testing — not real reports.**
