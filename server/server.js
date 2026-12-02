@@ -4,6 +4,8 @@ import dotenv from "dotenv";
 import connectDB from "./config/db.js";
 import { notFound, errorHandler } from "./middleware/errorMiddleware.js";
 import authRoutes from "./routes/authRoutes.js";
+import areaRoutes from "./routes/areaRoutes.js";
+import categoryRoutes from "./routes/categoryRoutes.js";
 
 dotenv.config();
 
@@ -21,6 +23,8 @@ app.get("/api/health", (req, res) => {
 
 // --- Feature routes are mounted here as each phase adds them ---
 app.use("/api/auth", authRoutes);
+app.use("/api/areas", areaRoutes);
+app.use("/api/categories", categoryRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
