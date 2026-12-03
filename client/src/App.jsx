@@ -9,6 +9,8 @@ import Register from "./pages/Register.jsx";
 import NotFound from "./pages/NotFound.jsx";
 import Dashboard from "./pages/Dashboard.jsx";
 import ReportProblem from "./pages/ReportProblem.jsx";
+import AllReports from "./pages/AllReports.jsx";
+import ProblemDetails from "./pages/ProblemDetails.jsx";
 
 export default function App() {
   return (
@@ -19,6 +21,9 @@ export default function App() {
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
+
+          <Route path="/reports" element={<AllReports />} />
+          <Route path="/reports/:id" element={<ProblemDetails />} />
 
           <Route
             path="/report"

@@ -13,6 +13,8 @@ export default function Navbar() {
     navigate("/");
   }
 
+  const navLinks = [{ to: "/reports", label: "All Reports" }];
+
   return (
     <header className="sticky top-0 z-50 bg-white border-b border-slate-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
@@ -20,6 +22,14 @@ export default function Navbar() {
           <MapPinned className="w-6 h-6" />
           AreaFix <span className="text-slate-800">BD</span>
         </Link>
+
+        <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600">
+          {navLinks.map((link) => (
+            <Link key={link.to} to={link.to} className="hover:text-brand-700">
+              {link.label}
+            </Link>
+          ))}
+        </nav>
 
         <div className="hidden md:flex items-center gap-3">
           {user ? (
@@ -56,6 +66,16 @@ export default function Navbar() {
 
       {open && (
         <div className="md:hidden border-t border-slate-200 px-4 py-3 space-y-2">
+          {navLinks.map((link) => (
+            <Link
+              key={link.to}
+              to={link.to}
+              className="block py-1 text-slate-700"
+              onClick={() => setOpen(false)}
+            >
+              {link.label}
+            </Link>
+          ))}
           {user ? (
             <>
               <Link to="/dashboard" className="block py-1 text-slate-700" onClick={() => setOpen(false)}>
