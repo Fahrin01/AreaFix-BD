@@ -37,6 +37,9 @@ export default function Navbar() {
               <Link to="/dashboard" className="text-sm font-medium text-slate-600 hover:text-brand-700">
                 Dashboard
               </Link>
+              <Link to="/my-reports" className="text-sm font-medium text-slate-600 hover:text-brand-700">
+                My Reports
+              </Link>
               <button
                 onClick={handleLogout}
                 className="text-sm font-medium text-slate-500 hover:text-red-600"
@@ -80,6 +83,9 @@ export default function Navbar() {
             <>
               <Link to="/dashboard" className="block py-1 text-slate-700" onClick={() => setOpen(false)}>
                 Dashboard
+              </Link>
+              <Link to="/my-reports" className="block py-1 text-slate-700" onClick={() => setOpen(false)}>
+                My Reports
               </Link>
               <button onClick={handleLogout} className="block py-1 text-red-600">
                 Logout

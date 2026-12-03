@@ -11,6 +11,7 @@ import Dashboard from "./pages/Dashboard.jsx";
 import ReportProblem from "./pages/ReportProblem.jsx";
 import AllReports from "./pages/AllReports.jsx";
 import ProblemDetails from "./pages/ProblemDetails.jsx";
+import MyReports from "./pages/MyReports.jsx";
 
 export default function App() {
   return (
@@ -24,6 +25,14 @@ export default function App() {
 
           <Route path="/reports" element={<AllReports />} />
           <Route path="/reports/:id" element={<ProblemDetails />} />
+          <Route
+            path="/my-reports"
+            element={
+              <ProtectedRoute>
+                <MyReports />
+              </ProtectedRoute>
+            }
+          />
 
           <Route
             path="/report"
