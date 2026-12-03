@@ -151,3 +151,81 @@ export const getReportById = asyncHandler(async (req, res) => {
 
   res.json({ report });
 });
+
+/**
+ * PUT /api/reports/:id
+ * Private — only the original reporter can edit, and only while the
+ * report is still in "Reported" status (once a moderator has started
+ * acting on it, editing the facts underneath them would be unfair).
+ */
+export const updateReport = asyncHandler(async (req, res) => {
+  const report = await Report.findById(req.params.id);
+
+  if (!report) {
+    res.status(404);
+    throw new Error("Report not found.");
+  }
+
+  if (report.userId.toString() !== req.user._id.toString()) {
+    res.status(403);
+    throw new Error("You can only edit your own reports.");
+  }
+
+  if (report.status !== "Reported") {
+    res.status(400);
+    throw new Error("This report is already being processed and can no longer be edited.");
+  }
+
+  const editableFields = ["title", "description", "category", "severity", "area", "location"];
+  editableFields.forEach((field) => {
+    if (req.body[field] !== undefined && req.body[field] !== "") {
+      report[field] = req.body[field];
+    }
+  });
+
+  if (req.body.latitude !== undefined && req.body.longitude !== undefined) {
+    const lat = Number(req.body.latitude);
+    const lng = Number(req.body.longitude);
+    if (!Number.isNaN(lat) && !Number.isNaN(lng)) {
+      report.latitude = lat;
+      report.longitude = lng;
+    }
+  }
+
+  if (req.file) {
+    report.image = `/uploads/${req.file.filename}`;
+  }
+
+  await report.save();
+  res.json({ report });
+});
+
+/**
+ * DELETE /api/reports/:id
+ * Private — the original reporter (only while still "Reported") or an admin
+ * (any time) can delete a report.
+ */
+export const deleteReport = asyncHandler(async (req, res) => {
+  const report = await Report.findById(req.params.id);
+
+  if (!report) {
+    res.status(404);
+    throw new Error("Report not found.");
+  }
+
+  const isOwner = report.userId.toString() === req.user._id.toString();
+  const isAdmin = req.user.role === "admin";
+
+  if (!isOwner && !isAdmin) {
+    res.status(403);
+    throw new Error("You can only delete your own reports.");
+  }
+
+  if (isOwner && !isAdmin && report.status !== "Reported") {
+    res.status(400);
+    throw new Error("This report is already being processed and can no longer be deleted.");
+  }
+
+  await report.deleteOne();
+  res.json({ message: "Report deleted.", id: req.params.id });
+});
