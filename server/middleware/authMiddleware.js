@@ -36,3 +36,27 @@ export const protect = asyncHandler(async (req, res, next) => {
     throw new Error("Not authorized. Token is invalid or expired.");
   }
 });
+
+/**
+ * Like `protect`, but never rejects the request — if a valid token is
+ * present it attaches req.user, otherwise it just calls next() with no
+ * user set. Used on routes that behave the same for everyone but offer
+ * extra data/actions when the caller happens to be logged in (e.g.
+ * GET /api/reports?mine=true is only meaningful when logged in, but the
+ * plain listing should still work for anonymous visitors).
+ */
+export const optionalAuth = asyncHandler(async (req, res, next) => {
+  const authHeader = req.headers.authorization;
+  const token = authHeader && authHeader.startsWith("Bearer ") ? authHeader.split(" ")[1] : null;
+
+  if (!token) return next();
+
+  try {
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    const user = await User.findById(decoded.id);
+    if (user) req.user = user;
+  } catch (err) {
+    // invalid/expired token on an optional route — just proceed as anonymous
+  }
+  next();
+});
