@@ -29,6 +29,8 @@ const reportSchema = new mongoose.Schema(
       default: "Pending",
     },
     duplicateOf: { type: mongoose.Schema.Types.ObjectId, ref: "Report", default: null },
+    moderatedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null },
+    moderationNote: { type: String, default: "" },
 
     upvotes: { type: Number, default: 0 },
     comments: { type: Number, default: 0 }, // denormalized count; full text lives in Comment collection
