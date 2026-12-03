@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { MapPinned, BarChart3, ShieldCheck } from "lucide-react";
 
 // Free-to-use photo (Unsplash License, no attribution required) —
@@ -23,6 +24,14 @@ export default function Home() {
           <p className="mt-4 text-lg text-slate-200 max-w-2xl mx-auto">
             Report local problems, understand your community, and track real solutions.
           </p>
+          <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
+            <Link
+              to="/report"
+              className="px-6 py-3 rounded-full bg-brand-600 text-white font-semibold hover:bg-brand-700 shadow-lg shadow-brand-900/30"
+            >
+              Report a Problem
+            </Link>
+          </div>
         </div>
       </section>
 
