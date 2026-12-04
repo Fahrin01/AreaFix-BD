@@ -14,8 +14,10 @@ import ProblemDetails from "./pages/ProblemDetails.jsx";
 import MyReports from "./pages/MyReports.jsx";
 import ModeratorDashboard from "./pages/moderator/ModeratorDashboard.jsx";
 import AuthorityDashboard from "./pages/authority/AuthorityDashboard.jsx";
+import Analytics from "./pages/Analytics.jsx";
 import ExploreAreas from "./pages/ExploreAreas.jsx";
 import AreaDetails from "./pages/AreaDetails.jsx";
+import CompareAreas from "./pages/CompareAreas.jsx";
 
 export default function App() {
   return (
@@ -54,8 +56,10 @@ export default function App() {
             }
           />
 
+          <Route path="/analytics" element={<Analytics />} />
           <Route path="/explore-areas" element={<ExploreAreas />} />
           <Route path="/areas/:name" element={<AreaDetails />} />
+          <Route path="/compare-areas" element={<CompareAreas />} />
 
           <Route
             path="/report"

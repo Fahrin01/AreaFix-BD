@@ -16,6 +16,8 @@ export default function Navbar() {
   const navLinks = [
     { to: "/reports", label: "All Reports" },
     { to: "/explore-areas", label: "Explore Areas" },
+    { to: "/analytics", label: "Analytics" },
+    { to: "/compare-areas", label: "Compare" },
   ];
 
   return (

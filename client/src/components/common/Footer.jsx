@@ -15,6 +15,7 @@ export default function Footer() {
           <div className="text-white font-semibold mb-2">Platform</div>
           <ul className="space-y-1 text-slate-400">
             <li><Link to="/explore-areas" className="hover:text-white">Explore Areas</Link></li>
+            <li><Link to="/analytics" className="hover:text-white">Analytics</Link></li>
           </ul>
         </div>
         <div>
