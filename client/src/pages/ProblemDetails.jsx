@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
-import { MapPin, Clock, ArrowUp, MessageCircle, Pencil, Trash2 } from "lucide-react";
+import { MapPin, Clock, ArrowUp, MessageCircle, Pencil, Trash2, ShieldCheck } from "lucide-react";
 import Loader from "../components/common/Loader.jsx";
 import Modal from "../components/common/Modal.jsx";
 import CategoryBadge from "../components/problems/CategoryBadge.jsx";
 import SeverityBadge from "../components/problems/SeverityBadge.jsx";
 import StatusTimeline from "../components/problems/StatusTimeline.jsx";
-import { getReportById, deleteReport, updateReport } from "../services/reportService.js";
+import { getReportById, deleteReport, updateReport, confirmResolution } from "../services/reportService.js";
 import { getCategories } from "../services/categoryService.js";
 import { getAreas } from "../services/areaService.js";
 import { useAuth } from "../context/AuthContext.jsx";
@@ -29,6 +29,8 @@ export default function ProblemDetails() {
   const [actionError, setActionError] = useState("");
   const [categories, setCategories] = useState([]);
   const [areas, setAreas] = useState([]);
+  const [confirming, setConfirming] = useState(false);
+  const [confirmError, setConfirmError] = useState("");
 
   useEffect(() => {
     setLoading(true);
@@ -71,6 +73,19 @@ export default function ProblemDetails() {
       setConfirmOpen(false);
     } finally {
       setDeleting(false);
+    }
+  }
+
+  async function handleConfirmResolution() {
+    setConfirming(true);
+    setConfirmError("");
+    try {
+      const data = await confirmResolution(id);
+      setReport(data.report);
+    } catch (err) {
+      setConfirmError(err.response?.data?.message || "Could not confirm resolution.");
+    } finally {
+      setConfirming(false);
     }
   }
 
@@ -145,6 +160,23 @@ export default function ProblemDetails() {
               )}
             </div>
           )}
+
+          {report.status === "Resolved" && user && (
+            <div className="mt-4 flex items-center gap-3">
+              <button
+                onClick={handleConfirmResolution}
+                disabled={confirming || report.confirmedBy?.includes(user.id)}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-emerald-300 text-emerald-700 text-sm font-medium hover:bg-emerald-50 disabled:opacity-60"
+              >
+                <ShieldCheck className="w-4 h-4" />
+                {report.confirmedBy?.includes(user.id) ? "You confirmed this" : "Confirm this is resolved"}
+              </button>
+              <span className="text-xs text-slate-400">
+                {report.confirmedBy?.length || 0} confirmation{(report.confirmedBy?.length || 0) === 1 ? "" : "s"}
+              </span>
+            </div>
+          )}
+          {confirmError && <p className="text-sm text-red-600 mt-2">{confirmError}</p>}
 
           {isOwner && (
             <div className="mt-6 flex items-center gap-3 pt-4 border-t border-slate-100">

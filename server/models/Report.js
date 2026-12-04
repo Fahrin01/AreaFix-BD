@@ -39,6 +39,7 @@ const reportSchema = new mongoose.Schema(
     resolutionNote: { type: String, default: "" },
     resolutionPhoto: { type: String, default: null },
     resolvedAt: { type: Date, default: null },
+    confirmedBy: [{ type: mongoose.Schema.Types.ObjectId, ref: "User" }],
 
     // populated by the Phase 13 rule-based classifier, kept for transparency/audit
     aiSuggestion: {

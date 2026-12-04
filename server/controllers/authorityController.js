@@ -96,3 +96,32 @@ export const advanceStatus = asyncHandler(async (req, res) => {
   res.json({ report });
 });
 
+/**
+ * POST /api/reports/:id/confirm-resolution
+ * Private — any logged-in user (not just the original reporter) can
+ * confirm a "Resolved" report actually looks fixed in real life. One
+ * confirmation per user per report, tracked via the confirmedBy array.
+ */
+export const confirmResolution = asyncHandler(async (req, res) => {
+  const report = await Report.findById(req.params.id);
+  if (!report) {
+    res.status(404);
+    throw new Error("Report not found.");
+  }
+
+  if (report.status !== "Resolved") {
+    res.status(400);
+    throw new Error("Only resolved reports can be confirmed.");
+  }
+
+  const alreadyConfirmed = report.confirmedBy.some((id) => id.toString() === req.user._id.toString());
+  if (alreadyConfirmed) {
+    res.status(400);
+    throw new Error("You've already confirmed this report as resolved.");
+  }
+
+  report.confirmedBy.push(req.user._id);
+  await report.save();
+
+  res.json({ report, confirmations: report.confirmedBy.length });
+});

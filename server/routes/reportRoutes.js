@@ -20,6 +20,7 @@ import {
   getAuthorityQueue,
   getResolutionStats,
   advanceStatus,
+  confirmResolution,
 } from "../controllers/authorityController.js";
 
 const router = express.Router();
@@ -50,5 +51,6 @@ router.put(
   upload.single("resolutionPhoto"),
   advanceStatus
 );
+router.post("/:id/confirm-resolution", protect, confirmResolution);
 
 export default router;

@@ -38,3 +38,8 @@ export async function deleteReport(id) {
   const res = await api.delete(`/reports/${id}`);
   return res.data;
 }
+
+export async function confirmResolution(id) {
+  const res = await api.post(`/reports/${id}/confirm-resolution`);
+  return res.data;
+}
