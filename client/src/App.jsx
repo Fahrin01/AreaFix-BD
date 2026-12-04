@@ -14,6 +14,8 @@ import ProblemDetails from "./pages/ProblemDetails.jsx";
 import MyReports from "./pages/MyReports.jsx";
 import ModeratorDashboard from "./pages/moderator/ModeratorDashboard.jsx";
 import AuthorityDashboard from "./pages/authority/AuthorityDashboard.jsx";
+import ExploreAreas from "./pages/ExploreAreas.jsx";
+import AreaDetails from "./pages/AreaDetails.jsx";
 
 export default function App() {
   return (
@@ -51,6 +53,9 @@ export default function App() {
               </ProtectedRoute>
             }
           />
+
+          <Route path="/explore-areas" element={<ExploreAreas />} />
+          <Route path="/areas/:name" element={<AreaDetails />} />
 
           <Route
             path="/report"

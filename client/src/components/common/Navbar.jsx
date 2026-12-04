@@ -13,7 +13,10 @@ export default function Navbar() {
     navigate("/");
   }
 
-  const navLinks = [{ to: "/reports", label: "All Reports" }];
+  const navLinks = [
+    { to: "/reports", label: "All Reports" },
+    { to: "/explore-areas", label: "Explore Areas" },
+  ];
 
   return (
     <header className="sticky top-0 z-50 bg-white border-b border-slate-200">

@@ -31,6 +31,12 @@ export default function Home() {
             >
               Report a Problem
             </Link>
+            <Link
+              to="/explore-areas"
+              className="px-6 py-3 rounded-full bg-white/95 border border-white font-semibold text-slate-800 hover:bg-white"
+            >
+              Explore Your Area
+            </Link>
           </div>
         </div>
       </section>
