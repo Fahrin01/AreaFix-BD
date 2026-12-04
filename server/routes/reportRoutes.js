@@ -16,6 +16,11 @@ import {
   rejectReport,
   mergeReport,
 } from "../controllers/moderationController.js";
+import {
+  getAuthorityQueue,
+  getResolutionStats,
+  advanceStatus,
+} from "../controllers/authorityController.js";
 
 const router = express.Router();
 
@@ -23,6 +28,8 @@ const router = express.Router();
 // generic "/:id" route, or Express would try to treat these words
 // ("moderation", "authority") as a report id.
 router.get("/moderation/queue", protect, restrictTo("moderator", "admin"), getModerationQueue);
+router.get("/authority/queue", protect, restrictTo("authority", "admin"), getAuthorityQueue);
+router.get("/authority/stats", protect, restrictTo("authority", "admin"), getResolutionStats);
 
 router.get("/", optionalAuth, getReports);
 router.get("/:id/duplicates", protect, restrictTo("moderator", "admin"), getDuplicateCandidates);
@@ -35,5 +42,13 @@ router.delete("/:id", protect, deleteReport);
 router.put("/:id/verify", protect, restrictTo("moderator", "admin"), verifyReport);
 router.put("/:id/reject", protect, restrictTo("moderator", "admin"), rejectReport);
 router.put("/:id/merge", protect, restrictTo("moderator", "admin"), mergeReport);
+
+router.put(
+  "/:id/advance-status",
+  protect,
+  restrictTo("authority", "admin"),
+  upload.single("resolutionPhoto"),
+  advanceStatus
+);
 
 export default router;
