@@ -12,6 +12,7 @@ import ReportProblem from "./pages/ReportProblem.jsx";
 import AllReports from "./pages/AllReports.jsx";
 import ProblemDetails from "./pages/ProblemDetails.jsx";
 import MyReports from "./pages/MyReports.jsx";
+import ModeratorDashboard from "./pages/moderator/ModeratorDashboard.jsx";
 
 export default function App() {
   return (
@@ -30,6 +31,14 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <MyReports />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/moderator"
+            element={
+              <ProtectedRoute roles={["moderator", "admin"]}>
+                <ModeratorDashboard />
               </ProtectedRoute>
             }
           />

@@ -37,6 +37,11 @@ export default function Navbar() {
               <Link to="/dashboard" className="text-sm font-medium text-slate-600 hover:text-brand-700">
                 Dashboard
               </Link>
+              {(user.role === "moderator" || user.role === "admin") && (
+                <Link to="/moderator" className="text-sm font-medium text-slate-600 hover:text-brand-700">
+                  Moderation
+                </Link>
+              )}
               <Link to="/my-reports" className="text-sm font-medium text-slate-600 hover:text-brand-700">
                 My Reports
               </Link>
@@ -84,6 +89,11 @@ export default function Navbar() {
               <Link to="/dashboard" className="block py-1 text-slate-700" onClick={() => setOpen(false)}>
                 Dashboard
               </Link>
+              {(user.role === "moderator" || user.role === "admin") && (
+                <Link to="/moderator" className="block py-1 text-slate-700" onClick={() => setOpen(false)}>
+                  Moderation
+                </Link>
+              )}
               <Link to="/my-reports" className="block py-1 text-slate-700" onClick={() => setOpen(false)}>
                 My Reports
               </Link>
