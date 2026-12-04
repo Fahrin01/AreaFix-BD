@@ -42,6 +42,11 @@ export default function Navbar() {
                   Moderation
                 </Link>
               )}
+              {(user.role === "authority" || user.role === "admin") && (
+                <Link to="/authority" className="text-sm font-medium text-slate-600 hover:text-brand-700">
+                  Authority
+                </Link>
+              )}
               <Link to="/my-reports" className="text-sm font-medium text-slate-600 hover:text-brand-700">
                 My Reports
               </Link>
@@ -92,6 +97,11 @@ export default function Navbar() {
               {(user.role === "moderator" || user.role === "admin") && (
                 <Link to="/moderator" className="block py-1 text-slate-700" onClick={() => setOpen(false)}>
                   Moderation
+                </Link>
+              )}
+              {(user.role === "authority" || user.role === "admin") && (
+                <Link to="/authority" className="block py-1 text-slate-700" onClick={() => setOpen(false)}>
+                  Authority
                 </Link>
               )}
               <Link to="/my-reports" className="block py-1 text-slate-700" onClick={() => setOpen(false)}>
