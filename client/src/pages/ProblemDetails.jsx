@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
-import { MapPin, Clock, ArrowUp, MessageCircle, Pencil, Trash2, ShieldCheck } from "lucide-react";
+import { MapPin, Clock, ArrowUp, MessageCircle, Pencil, Trash2, ShieldCheck, Copy, Send } from "lucide-react";
 import Loader from "../components/common/Loader.jsx";
 import Modal from "../components/common/Modal.jsx";
 import CategoryBadge from "../components/problems/CategoryBadge.jsx";
@@ -9,6 +9,7 @@ import StatusTimeline from "../components/problems/StatusTimeline.jsx";
 import { getReportById, deleteReport, updateReport, confirmResolution } from "../services/reportService.js";
 import { getCategories } from "../services/categoryService.js";
 import { getAreas } from "../services/areaService.js";
+import { upvoteReport, getComments, addComment, markSameProblem } from "../services/communityService.js";
 import { useAuth } from "../context/AuthContext.jsx";
 
 const API_ORIGIN = (import.meta.env.VITE_API_URL || "http://localhost:5000/api").replace("/api", "");
@@ -31,6 +32,14 @@ export default function ProblemDetails() {
   const [areas, setAreas] = useState([]);
   const [confirming, setConfirming] = useState(false);
   const [confirmError, setConfirmError] = useState("");
+  const [upvoting, setUpvoting] = useState(false);
+  const [hasUpvoted, setHasUpvoted] = useState(false);
+  const [markingSame, setMarkingSame] = useState(false);
+  const [hasMarkedSame, setHasMarkedSame] = useState(false);
+  const [communityError, setCommunityError] = useState("");
+  const [comments, setComments] = useState([]);
+  const [commentText, setCommentText] = useState("");
+  const [postingComment, setPostingComment] = useState(false);
 
   useEffect(() => {
     setLoading(true);
@@ -43,6 +52,7 @@ export default function ProblemDetails() {
       .finally(() => setLoading(false));
     getCategories().then(setCategories).catch(() => setCategories([]));
     getAreas().then(setAreas).catch(() => setAreas([]));
+    getComments(id).then(setComments).catch(() => setComments([]));
   }, [id]);
 
   async function handleSaveEdit(e) {
@@ -89,6 +99,50 @@ export default function ProblemDetails() {
     }
   }
 
+  async function handleUpvote() {
+    setUpvoting(true);
+    setCommunityError("");
+    try {
+      const updated = await upvoteReport(id);
+      setReport(updated);
+      setHasUpvoted(true);
+    } catch (err) {
+      setCommunityError(err.response?.data?.message || "Could not upvote this report.");
+    } finally {
+      setUpvoting(false);
+    }
+  }
+
+  async function handleSameProblem() {
+    setMarkingSame(true);
+    setCommunityError("");
+    try {
+      const updated = await markSameProblem(id);
+      setReport(updated);
+      setHasMarkedSame(true);
+    } catch (err) {
+      setCommunityError(err.response?.data?.message || "Could not mark this as the same problem.");
+    } finally {
+      setMarkingSame(false);
+    }
+  }
+
+  async function handlePostComment(e) {
+    e.preventDefault();
+    if (!commentText.trim()) return;
+    setPostingComment(true);
+    try {
+      const comment = await addComment(id, commentText.trim());
+      setComments((cs) => [comment, ...cs]);
+      setReport((r) => ({ ...r, comments: (r.comments || 0) + 1 }));
+      setCommentText("");
+    } catch (err) {
+      setCommunityError(err.response?.data?.message || "Could not post your comment.");
+    } finally {
+      setPostingComment(false);
+    }
+  }
+
   if (loading) return <Loader label="Loading report..." />;
   if (error) {
     return (
@@ -130,13 +184,27 @@ export default function ProblemDetails() {
             <span className="flex items-center gap-1">
               <Clock className="w-4 h-4" /> Reported {new Date(report.createdAt).toLocaleDateString()}
             </span>
-            <span className="flex items-center gap-1">
+            <button
+              onClick={handleUpvote}
+              disabled={!user || upvoting || hasUpvoted}
+              className="flex items-center gap-1 disabled:opacity-60 hover:text-brand-700"
+              title={user ? "Upvote this report" : "Log in to upvote"}
+            >
               <ArrowUp className="w-4 h-4" /> {report.upvotes || 0} upvotes
-            </span>
+            </button>
             <span className="flex items-center gap-1">
               <MessageCircle className="w-4 h-4" /> {report.comments || 0} comments
             </span>
+            <button
+              onClick={handleSameProblem}
+              disabled={!user || markingSame || hasMarkedSame}
+              className="flex items-center gap-1 disabled:opacity-60 hover:text-brand-700"
+              title={user ? "I see this problem too" : "Log in to confirm"}
+            >
+              <Copy className="w-4 h-4" /> {report.sameProblemCount || 0} same problem
+            </button>
           </div>
+          {communityError && <p className="text-sm text-red-600 mt-2">{communityError}</p>}
 
           <p className="text-xs text-slate-400 mt-2">
             Reported by {report.userId?.name || "a community member"}
@@ -209,6 +277,47 @@ export default function ProblemDetails() {
           )}
           {actionError && <p className="text-sm text-red-600 mt-2">{actionError}</p>}
 
+          <div className="mt-8 pt-6 border-t border-slate-100">
+            <h3 className="text-sm font-semibold text-slate-700 mb-3">
+              Comments ({comments.length})
+            </h3>
+
+            {user ? (
+              <form onSubmit={handlePostComment} className="flex items-start gap-2 mb-4">
+                <input
+                  value={commentText}
+                  onChange={(e) => setCommentText(e.target.value)}
+                  placeholder="Add a comment..."
+                  className="flex-1 px-3 py-2 border border-slate-300 rounded-lg text-sm"
+                />
+                <button
+                  type="submit"
+                  disabled={postingComment || !commentText.trim()}
+                  className="p-2 rounded-lg bg-brand-600 text-white disabled:opacity-60"
+                >
+                  <Send className="w-4 h-4" />
+                </button>
+              </form>
+            ) : (
+              <p className="text-xs text-slate-400 mb-4">Log in to leave a comment.</p>
+            )}
+
+            {comments.length === 0 ? (
+              <p className="text-sm text-slate-400">No comments yet.</p>
+            ) : (
+              <div className="space-y-3">
+                {comments.map((c) => (
+                  <div key={c._id} className="text-sm">
+                    <span className="font-medium text-slate-700">{c.userId?.name || "Community member"}</span>{" "}
+                    <span className="text-xs text-slate-400">
+                      {new Date(c.createdAt).toLocaleDateString()}
+                    </span>
+                    <p className="text-slate-600 mt-0.5">{c.text}</p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
