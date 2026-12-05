@@ -35,6 +35,7 @@ const reportSchema = new mongoose.Schema(
     upvotes: { type: Number, default: 0 },
     comments: { type: Number, default: 0 }, // denormalized count; full text lives in Comment collection
     sameProblemCount: { type: Number, default: 0 },
+    sameProblemBy: [{ type: mongoose.Schema.Types.ObjectId, ref: "User" }],
 
     resolutionNote: { type: String, default: "" },
     resolutionPhoto: { type: String, default: null },

@@ -22,6 +22,12 @@ import {
   advanceStatus,
   confirmResolution,
 } from "../controllers/authorityController.js";
+import {
+  upvoteReport,
+  getComments,
+  addComment,
+  markSameProblem,
+} from "../controllers/communityController.js";
 
 const router = express.Router();
 
@@ -34,6 +40,7 @@ router.get("/authority/stats", protect, restrictTo("authority", "admin"), getRes
 
 router.get("/", optionalAuth, getReports);
 router.get("/:id/duplicates", protect, restrictTo("moderator", "admin"), getDuplicateCandidates);
+router.get("/:id/comments", getComments);
 router.get("/:id", getReportById);
 
 router.post("/", protect, upload.single("image"), createReport);
@@ -52,5 +59,9 @@ router.put(
   advanceStatus
 );
 router.post("/:id/confirm-resolution", protect, confirmResolution);
+
+router.post("/:id/upvote", protect, upvoteReport);
+router.post("/:id/comments", protect, addComment);
+router.post("/:id/same-problem", protect, markSameProblem);
 
 export default router;
