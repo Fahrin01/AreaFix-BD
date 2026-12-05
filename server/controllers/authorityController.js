@@ -1,5 +1,6 @@
 import Report from "../models/Report.js";
 import { asyncHandler } from "../middleware/errorMiddleware.js";
+import { awardPoints, checkAndAwardBadges, POINTS } from "../services/pointsService.js";
 
 // The status pipeline an authority moves a report through. Verification
 // (Reported -> Verified) happens in the moderation phase; from here on,
@@ -122,6 +123,9 @@ export const confirmResolution = asyncHandler(async (req, res) => {
 
   report.confirmedBy.push(req.user._id);
   await report.save();
+
+  await awardPoints(req.user._id, POINTS.RESOLUTION_CONFIRMED);
+  await checkAndAwardBadges(req.user._id);
 
   res.json({ report, confirmations: report.confirmedBy.length });
 });

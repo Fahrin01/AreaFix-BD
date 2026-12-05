@@ -2,6 +2,7 @@ import Report from "../models/Report.js";
 import { asyncHandler } from "../middleware/errorMiddleware.js";
 import { isLikelySpam } from "../utils/helpers.js";
 import { findPotentialDuplicates } from "../services/duplicateService.js";
+import { awardPoints, checkAndAwardBadges, POINTS } from "../services/pointsService.js";
 
 /**
  * GET /api/reports/moderation/queue
@@ -62,6 +63,9 @@ export const verifyReport = asyncHandler(async (req, res) => {
   report.moderatedBy = req.user._id;
   report.moderationNote = req.body.note || "";
   await report.save();
+
+  await awardPoints(report.userId, POINTS.REPORT_VERIFIED);
+  await checkAndAwardBadges(report.userId);
 
   res.json({ report });
 });
@@ -131,6 +135,9 @@ export const mergeReport = asyncHandler(async (req, res) => {
 
   target.sameProblemCount += 1;
   await target.save();
+
+  await awardPoints(target.userId, POINTS.DUPLICATE_IDENTIFIED);
+  await checkAndAwardBadges(target.userId);
 
   res.json({ report, target });
 });
