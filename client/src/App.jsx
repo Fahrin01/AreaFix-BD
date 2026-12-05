@@ -19,6 +19,7 @@ import ExploreAreas from "./pages/ExploreAreas.jsx";
 import AreaDetails from "./pages/AreaDetails.jsx";
 import CompareAreas from "./pages/CompareAreas.jsx";
 import MapView from "./pages/MapView.jsx";
+import Profile from "./pages/Profile.jsx";
 
 export default function App() {
   return (
@@ -37,6 +38,14 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <MyReports />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/profile"
+            element={
+              <ProtectedRoute>
+                <Profile />
               </ProtectedRoute>
             }
           />

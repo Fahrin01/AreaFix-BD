@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "react-router-dom";
-import { MapPinned, Menu } from "lucide-react";
+import { MapPinned, User, Menu } from "lucide-react";
 import { useState } from "react";
 import { useAuth } from "../../context/AuthContext.jsx";
 
@@ -55,6 +55,12 @@ export default function Navbar() {
               )}
               <Link to="/my-reports" className="text-sm font-medium text-slate-600 hover:text-brand-700">
                 My Reports
+              </Link>
+              <Link
+                to="/profile"
+                className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-sm font-medium"
+              >
+                <User className="w-4 h-4" /> {user.name?.split(" ")[0] || "Profile"}
               </Link>
               <button
                 onClick={handleLogout}
@@ -112,6 +118,9 @@ export default function Navbar() {
               )}
               <Link to="/my-reports" className="block py-1 text-slate-700" onClick={() => setOpen(false)}>
                 My Reports
+              </Link>
+              <Link to="/profile" className="block py-1 text-slate-700" onClick={() => setOpen(false)}>
+                Profile
               </Link>
               <button onClick={handleLogout} className="block py-1 text-red-600">
                 Logout
