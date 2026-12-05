@@ -18,6 +18,7 @@ import Analytics from "./pages/Analytics.jsx";
 import ExploreAreas from "./pages/ExploreAreas.jsx";
 import AreaDetails from "./pages/AreaDetails.jsx";
 import CompareAreas from "./pages/CompareAreas.jsx";
+import MapView from "./pages/MapView.jsx";
 
 export default function App() {
   return (
@@ -60,6 +61,8 @@ export default function App() {
           <Route path="/explore-areas" element={<ExploreAreas />} />
           <Route path="/areas/:name" element={<AreaDetails />} />
           <Route path="/compare-areas" element={<CompareAreas />} />
+
+          <Route path="/map" element={<MapView />} />
 
           <Route
             path="/report"
