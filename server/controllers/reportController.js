@@ -114,7 +114,7 @@ export const getReports = asyncHandler(async (req, res) => {
   };
 
   const pageNum = Math.max(1, parseInt(page, 10) || 1);
-  const pageSize = Math.min(50, Math.max(1, parseInt(limit, 10) || 12));
+  const pageSize = Math.min(300, Math.max(1, parseInt(limit, 10) || 12));
 
   let query = Report.find(filter).populate("userId", "name area");
 
