@@ -1,10 +1,13 @@
-import { useEffect, useState } from "react";
-import { ImagePlus } from "lucide-react";
+import { useEffect, useState, useRef } from "react";
+import { ImagePlus, Sparkles } from "lucide-react";
 import LocationPicker from "../map/LocationPicker.jsx";
 import { getCategories } from "../../services/categoryService.js";
 import { getAreas } from "../../services/areaService.js";
+import { suggestClassification } from "../../services/reportService.js";
 
 const SEVERITIES = ["Low", "Medium", "High", "Critical"];
+const SUGGESTION_MIN_LENGTH = 15;
+const DEBOUNCE_MS = 700;
 
 /**
  * Pure form component: takes an onSubmit(formData) callback and handles
@@ -27,13 +30,46 @@ export default function ProblemForm({ onSubmit, submitting }) {
   const [imagePreview, setImagePreview] = useState(null);
   const [error, setError] = useState("");
 
+  const [suggestion, setSuggestion] = useState(null);
+  const [suggestionDismissed, setSuggestionDismissed] = useState(false);
+  const debounceRef = useRef(null);
+
   useEffect(() => {
     getCategories().then(setCategories).catch(() => setCategories([]));
     getAreas().then(setAreas).catch(() => setAreas([]));
   }, []);
 
+  // Debounced "Smart Category Suggestion" — a free, rule-based keyword
+  // matcher (see server/services/aiService.js), not a language model.
+  useEffect(() => {
+    clearTimeout(debounceRef.current);
+    setSuggestionDismissed(false);
+
+    if (form.description.trim().length < SUGGESTION_MIN_LENGTH) {
+      setSuggestion(null);
+      return;
+    }
+
+    debounceRef.current = setTimeout(async () => {
+      try {
+        const result = await suggestClassification(form.description);
+        setSuggestion(result);
+      } catch {
+        setSuggestion(null);
+      }
+    }, DEBOUNCE_MS);
+
+    return () => clearTimeout(debounceRef.current);
+  }, [form.description]);
+
   function update(field, value) {
     setForm((f) => ({ ...f, [field]: value }));
+  }
+
+  function applySuggestion() {
+    if (!suggestion) return;
+    setForm((f) => ({ ...f, category: suggestion.suggestedCategory, severity: suggestion.suggestedSeverity }));
+    setSuggestionDismissed(true);
   }
 
   function handleImageChange(e) {
@@ -86,6 +122,31 @@ export default function ProblemForm({ onSubmit, submitting }) {
           placeholder="Describe the problem in detail — Bangla or English both work."
           className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500"
         />
+
+        {suggestion && !suggestionDismissed && (
+          <div className="mt-2 flex items-start gap-2 bg-brand-50 border border-brand-200 rounded-lg p-3">
+            <Sparkles className="w-4 h-4 text-brand-600 mt-0.5 shrink-0" />
+            <div className="flex-1 text-xs">
+              <p className="font-semibold text-brand-800">Smart Category Suggestion</p>
+              <p className="text-brand-700 mt-0.5">
+                Category: <strong>{suggestion.suggestedCategory}</strong> &middot; Severity:{" "}
+                <strong>{suggestion.suggestedSeverity}</strong> &middot; Confidence:{" "}
+                <strong>{Math.round(suggestion.confidence * 100)}%</strong>
+              </p>
+              <p className="text-brand-500 mt-1">
+                Based on free keyword matching — not AI. You can accept it or pick your own values below.
+              </p>
+              <div className="flex gap-3 mt-2">
+                <button type="button" onClick={applySuggestion} className="font-semibold text-brand-700">
+                  Use this suggestion
+                </button>
+                <button type="button" onClick={() => setSuggestionDismissed(true)} className="text-brand-400">
+                  Dismiss
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
 
       <div className="grid sm:grid-cols-2 gap-4">

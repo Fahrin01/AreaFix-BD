@@ -43,3 +43,8 @@ export async function confirmResolution(id) {
   const res = await api.post(`/reports/${id}/confirm-resolution`);
   return res.data;
 }
+
+export async function suggestClassification(description) {
+  const res = await api.post("/reports/suggest", { description });
+  return res.data;
+}
