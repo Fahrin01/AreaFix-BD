@@ -3,6 +3,7 @@ import Comment from "../models/Comment.js";
 import Vote from "../models/Vote.js";
 import { asyncHandler } from "../middleware/errorMiddleware.js";
 import { awardPoints, checkAndAwardBadges, POINTS } from "../services/pointsService.js";
+import { notifyUser } from "../services/notificationService.js";
 
 /**
  * POST /api/reports/:id/upvote
@@ -28,6 +29,15 @@ export const upvoteReport = asyncHandler(async (req, res) => {
 
   report.upvotes += 1;
   await report.save();
+
+  if (report.userId.toString() !== req.user._id.toString()) {
+    await notifyUser(
+      report.userId,
+      "new_upvote",
+      `${req.user.name} upvoted your report "${report.title}".`,
+      report._id
+    );
+  }
 
   res.json({ report });
 });
@@ -68,6 +78,15 @@ export const addComment = asyncHandler(async (req, res) => {
 
   await awardPoints(req.user._id, POINTS.COMMENT_POSTED);
   await checkAndAwardBadges(req.user._id);
+
+  if (report.userId.toString() !== req.user._id.toString()) {
+    await notifyUser(
+      report.userId,
+      "new_comment",
+      `${req.user.name} commented on your report "${report.title}".`,
+      report._id
+    );
+  }
 
   const populated = await comment.populate("userId", "name");
   res.status(201).json({ comment: populated });

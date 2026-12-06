@@ -1,6 +1,7 @@
 import Report from "../models/Report.js";
 import { asyncHandler } from "../middleware/errorMiddleware.js";
 import { awardPoints, checkAndAwardBadges, POINTS } from "../services/pointsService.js";
+import { notifyUser } from "../services/notificationService.js";
 
 // The status pipeline an authority moves a report through. Verification
 // (Reported -> Verified) happens in the moderation phase; from here on,
@@ -93,6 +94,18 @@ export const advanceStatus = asyncHandler(async (req, res) => {
   }
 
   await report.save();
+
+  const NOTIFY_MESSAGES = {
+    "Authority Notified": `Your report "${report.title}" has been sent to the responsible authority.`,
+    "Work Started": `Work has started on your report "${report.title}".`,
+    Resolved: `Your report "${report.title}" has been marked resolved.`,
+  };
+  const NOTIFY_TYPES = {
+    "Authority Notified": "authority_notified",
+    "Work Started": "work_started",
+    Resolved: "report_resolved",
+  };
+  await notifyUser(report.userId, NOTIFY_TYPES[next], NOTIFY_MESSAGES[next], report._id);
 
   res.json({ report });
 });

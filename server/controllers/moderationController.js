@@ -3,6 +3,7 @@ import { asyncHandler } from "../middleware/errorMiddleware.js";
 import { isLikelySpam } from "../utils/helpers.js";
 import { findPotentialDuplicates } from "../services/duplicateService.js";
 import { awardPoints, checkAndAwardBadges, POINTS } from "../services/pointsService.js";
+import { notifyUser } from "../services/notificationService.js";
 
 /**
  * GET /api/reports/moderation/queue
@@ -66,6 +67,12 @@ export const verifyReport = asyncHandler(async (req, res) => {
 
   await awardPoints(report.userId, POINTS.REPORT_VERIFIED);
   await checkAndAwardBadges(report.userId);
+  await notifyUser(
+    report.userId,
+    "report_verified",
+    `Your report "${report.title}" was verified and is now visible to authorities.`,
+    report._id
+  );
 
   res.json({ report });
 });
@@ -93,6 +100,13 @@ export const rejectReport = asyncHandler(async (req, res) => {
   report.moderatedBy = req.user._id;
   report.moderationNote = reason;
   await report.save();
+
+  await notifyUser(
+    report.userId,
+    "report_rejected",
+    `Your report "${report.title}" was rejected: ${reason}`,
+    report._id
+  );
 
   res.json({ report });
 });
@@ -138,6 +152,12 @@ export const mergeReport = asyncHandler(async (req, res) => {
 
   await awardPoints(target.userId, POINTS.DUPLICATE_IDENTIFIED);
   await checkAndAwardBadges(target.userId);
+  await notifyUser(
+    report.userId,
+    "duplicate_detected",
+    `Your report "${report.title}" was identified as a duplicate of an existing report.`,
+    report._id
+  );
 
   res.json({ report, target });
 });
