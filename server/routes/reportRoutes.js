@@ -8,6 +8,7 @@ import {
   getReportById,
   updateReport,
   deleteReport,
+  suggestClassification,
 } from "../controllers/reportController.js";
 import {
   getModerationQueue,
@@ -37,6 +38,7 @@ const router = express.Router();
 router.get("/moderation/queue", protect, restrictTo("moderator", "admin"), getModerationQueue);
 router.get("/authority/queue", protect, restrictTo("authority", "admin"), getAuthorityQueue);
 router.get("/authority/stats", protect, restrictTo("authority", "admin"), getResolutionStats);
+router.post("/suggest", suggestClassification);
 
 router.get("/", optionalAuth, getReports);
 router.get("/:id/duplicates", protect, restrictTo("moderator", "admin"), getDuplicateCandidates);

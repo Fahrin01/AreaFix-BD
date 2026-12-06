@@ -1,5 +1,6 @@
 import Report from "../models/Report.js";
 import { asyncHandler } from "../middleware/errorMiddleware.js";
+import { classifyReport } from "../services/aiService.js";
 
 const REQUIRED_FIELDS = ["title", "description", "category", "severity", "area", "latitude", "longitude"];
 const VALID_SEVERITIES = ["Low", "Medium", "High", "Critical"];
@@ -34,6 +35,8 @@ export const createReport = asyncHandler(async (req, res) => {
     throw new Error("Latitude and longitude must be valid numbers.");
   }
 
+  const classification = classifyReport(description);
+
   const report = await Report.create({
     userId: req.user._id,
     title,
@@ -45,9 +48,30 @@ export const createReport = asyncHandler(async (req, res) => {
     latitude: lat,
     longitude: lng,
     image: req.file ? `/uploads/${req.file.filename}` : null,
+    aiSuggestion: {
+      category: classification.suggestedCategory,
+      severity: classification.suggestedSeverity,
+      confidence: classification.confidence,
+    },
   });
 
   res.status(201).json({ report });
+});
+
+/**
+ * POST /api/reports/suggest
+ * Public — used by the report form to show a live "Smart Category
+ * Suggestion" as the user types their description, before submitting.
+ * Body: { description }
+ */
+export const suggestClassification = asyncHandler(async (req, res) => {
+  const { description } = req.body;
+  if (!description || !description.trim()) {
+    res.status(400);
+    throw new Error("Description is required to generate a suggestion.");
+  }
+
+  res.json(classifyReport(description));
 });
 
 /**
