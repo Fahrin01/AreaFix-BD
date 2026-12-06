@@ -20,6 +20,7 @@ import AreaDetails from "./pages/AreaDetails.jsx";
 import CompareAreas from "./pages/CompareAreas.jsx";
 import MapView from "./pages/MapView.jsx";
 import Profile from "./pages/Profile.jsx";
+import Notifications from "./pages/Notifications.jsx";
 
 export default function App() {
   return (
@@ -86,6 +87,14 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <Dashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/notifications"
+            element={
+              <ProtectedRoute>
+                <Notifications />
               </ProtectedRoute>
             }
           />
