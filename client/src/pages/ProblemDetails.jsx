@@ -11,6 +11,7 @@ import { getCategories } from "../services/categoryService.js";
 import { getAreas } from "../services/areaService.js";
 import { upvoteReport, getComments, addComment, markSameProblem } from "../services/communityService.js";
 import { useAuth } from "../context/AuthContext.jsx";
+import { useToast } from "../context/ToastContext.jsx";
 
 const API_ORIGIN = (import.meta.env.VITE_API_URL || "http://localhost:5000/api").replace("/api", "");
 
@@ -18,6 +19,7 @@ export default function ProblemDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { showToast } = useToast();
   const [report, setReport] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -26,8 +28,6 @@ export default function ProblemDetails() {
   const [editOpen, setEditOpen] = useState(false);
   const [editForm, setEditForm] = useState(null);
   const [saving, setSaving] = useState(false);
-  const [editError, setEditError] = useState("");
-  const [actionError, setActionError] = useState("");
   const [categories, setCategories] = useState([]);
   const [areas, setAreas] = useState([]);
   const [confirming, setConfirming] = useState(false);
@@ -58,15 +58,15 @@ export default function ProblemDetails() {
   async function handleSaveEdit(e) {
     e.preventDefault();
     setSaving(true);
-    setEditError("");
     try {
       const fd = new FormData();
       Object.entries(editForm).forEach(([k, v]) => fd.append(k, v));
       const updated = await updateReport(id, fd);
       setReport(updated);
       setEditOpen(false);
+      showToast("Report updated.");
     } catch (err) {
-      setEditError(err.response?.data?.message || "Could not save changes.");
+      showToast(err.response?.data?.message || "Could not save changes.", "error");
     } finally {
       setSaving(false);
     }
@@ -74,12 +74,12 @@ export default function ProblemDetails() {
 
   async function handleDelete() {
     setDeleting(true);
-    setActionError("");
     try {
       await deleteReport(id);
+      showToast("Report deleted.");
       navigate("/reports", { replace: true });
     } catch (err) {
-      setActionError(err.response?.data?.message || "Could not delete this report.");
+      showToast(err.response?.data?.message || "Could not delete this report.", "error");
       setConfirmOpen(false);
     } finally {
       setDeleting(false);
@@ -275,7 +275,6 @@ export default function ProblemDetails() {
               )}
             </div>
           )}
-          {actionError && <p className="text-sm text-red-600 mt-2">{actionError}</p>}
 
           <div className="mt-8 pt-6 border-t border-slate-100">
             <h3 className="text-sm font-semibold text-slate-700 mb-3">
@@ -413,7 +412,6 @@ export default function ProblemDetails() {
                 />
               </div>
             </div>
-            {editError && <p className="text-sm text-red-600">{editError}</p>}
             <button
               type="submit"
               disabled={saving}

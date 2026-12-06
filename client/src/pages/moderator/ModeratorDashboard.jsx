@@ -12,8 +12,10 @@ import {
   rejectReport,
   mergeReport,
 } from "../../services/moderationService.js";
+import { useToast } from "../../context/ToastContext.jsx";
 
 export default function ModeratorDashboard() {
+  const { showToast } = useToast();
   const [reports, setReports] = useState([]);
   const [loading, setLoading] = useState(true);
   const [total, setTotal] = useState(0);
@@ -21,7 +23,6 @@ export default function ModeratorDashboard() {
   const [rejectTarget, setRejectTarget] = useState(null);
   const [rejectReason, setRejectReason] = useState("");
   const [busyId, setBusyId] = useState(null);
-  const [actionError, setActionError] = useState("");
 
   const [dupTarget, setDupTarget] = useState(null);
   const [dupCandidates, setDupCandidates] = useState([]);
@@ -40,14 +41,14 @@ export default function ModeratorDashboard() {
   }, []);
 
   async function handleVerify(id) {
-    setActionError("");
     setBusyId(id);
     try {
       await verifyReport(id);
       setReports((rs) => rs.filter((r) => r._id !== id));
       setTotal((t) => t - 1);
+      showToast("Report verified.");
     } catch (err) {
-      setActionError(err.response?.data?.message || "Could not verify report.");
+      showToast(err.response?.data?.message || "Could not verify report.", "error");
     } finally {
       setBusyId(null);
     }
@@ -55,7 +56,6 @@ export default function ModeratorDashboard() {
 
   async function handleReject() {
     if (!rejectReason.trim()) return;
-    setActionError("");
     setBusyId(rejectTarget);
     try {
       await rejectReport(rejectTarget, rejectReason);
@@ -63,15 +63,15 @@ export default function ModeratorDashboard() {
       setTotal((t) => t - 1);
       setRejectTarget(null);
       setRejectReason("");
+      showToast("Report rejected.");
     } catch (err) {
-      setActionError(err.response?.data?.message || "Could not reject report.");
+      showToast(err.response?.data?.message || "Could not reject report.", "error");
     } finally {
       setBusyId(null);
     }
   }
 
   async function openDuplicates(report) {
-    setActionError("");
     setDupTarget(report);
     setDupLoading(true);
     try {
@@ -83,15 +83,15 @@ export default function ModeratorDashboard() {
   }
 
   async function handleMerge(targetId) {
-    setActionError("");
     setBusyId(dupTarget._id);
     try {
       await mergeReport(dupTarget._id, targetId);
       setReports((rs) => rs.filter((r) => r._id !== dupTarget._id));
       setTotal((t) => t - 1);
       setDupTarget(null);
+      showToast("Reports merged.");
     } catch (err) {
-      setActionError(err.response?.data?.message || "Could not merge reports.");
+      showToast(err.response?.data?.message || "Could not merge reports.", "error");
     } finally {
       setBusyId(null);
     }
@@ -103,9 +103,6 @@ export default function ModeratorDashboard() {
     <div className="max-w-4xl mx-auto px-4 py-10">
       <h1 className="text-2xl font-bold text-slate-900 mb-1">Moderation Queue</h1>
       <p className="text-slate-500 mb-6">{total} reports awaiting review, oldest first.</p>
-      {actionError && !rejectTarget && !dupTarget && (
-        <p className="text-sm text-red-600 mb-4">{actionError}</p>
-      )}
 
       {reports.length === 0 ? (
         <EmptyState title="Queue is empty" message="No reports are currently awaiting moderation." />
@@ -149,10 +146,7 @@ export default function ModeratorDashboard() {
                   <Check className="w-4 h-4" /> Verify
                 </button>
                 <button
-                  onClick={() => {
-                    setActionError("");
-                    setRejectTarget(r._id);
-                  }}
+                  onClick={() => setRejectTarget(r._id)}
                   disabled={busyId === r._id}
                   className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-red-600 text-white text-sm font-medium hover:bg-red-700 disabled:opacity-60"
                 >
@@ -199,12 +193,10 @@ export default function ModeratorDashboard() {
           placeholder="e.g. Spam, not a real civic issue, duplicate of another area..."
           className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
         />
-        {actionError && <p className="text-sm text-red-600 mt-2">{actionError}</p>}
       </Modal>
 
       {/* Duplicate check modal */}
       <Modal open={!!dupTarget} onClose={() => setDupTarget(null)} title="Possible duplicate reports">
-        {actionError && <p className="text-sm text-red-600 mb-3">{actionError}</p>}
         {dupLoading ? (
           <Loader label="Checking for duplicates..." />
         ) : dupCandidates.length === 0 ? (

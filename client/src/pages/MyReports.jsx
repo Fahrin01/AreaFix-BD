@@ -7,13 +7,14 @@ import CategoryBadge from "../components/problems/CategoryBadge.jsx";
 import SeverityBadge from "../components/problems/SeverityBadge.jsx";
 import Modal from "../components/common/Modal.jsx";
 import { getReports, deleteReport } from "../services/reportService.js";
+import { useToast } from "../context/ToastContext.jsx";
 
 export default function MyReports() {
+  const { showToast } = useToast();
   const [reports, setReports] = useState([]);
   const [loading, setLoading] = useState(true);
   const [pendingDeleteId, setPendingDeleteId] = useState(null);
   const [deleting, setDeleting] = useState(false);
-  const [deleteError, setDeleteError] = useState("");
 
   async function load() {
     setLoading(true);
@@ -28,13 +29,13 @@ export default function MyReports() {
 
   async function handleDelete() {
     setDeleting(true);
-    setDeleteError("");
     try {
       await deleteReport(pendingDeleteId);
       setReports((rs) => rs.filter((r) => r._id !== pendingDeleteId));
       setPendingDeleteId(null);
+      showToast("Report deleted.");
     } catch (err) {
-      setDeleteError(err.response?.data?.message || "Could not delete report.");
+      showToast(err.response?.data?.message || "Could not delete report.", "error");
     } finally {
       setDeleting(false);
     }
@@ -71,10 +72,7 @@ export default function MyReports() {
               </div>
               {r.status === "Reported" && (
                 <button
-                  onClick={() => {
-                    setDeleteError("");
-                    setPendingDeleteId(r._id);
-                  }}
+                  onClick={() => setPendingDeleteId(r._id)}
                   className="text-slate-400 hover:text-red-600 shrink-0"
                   title="Delete report"
                 >
@@ -106,7 +104,6 @@ export default function MyReports() {
         }
       >
         <p className="text-sm text-slate-600">This can't be undone.</p>
-        {deleteError && <p className="text-sm text-red-600 mt-2">{deleteError}</p>}
       </Modal>
     </div>
   );

@@ -5,6 +5,7 @@ import Modal from "../../components/common/Modal.jsx";
 import CategoryBadge from "../../components/problems/CategoryBadge.jsx";
 import SeverityBadge from "../../components/problems/SeverityBadge.jsx";
 import { getAuthorityQueue, getResolutionStats, advanceStatus } from "../../services/authorityService.js";
+import { useToast } from "../../context/ToastContext.jsx";
 
 const STAGES = [
   { key: "Verified", label: "New Verified", nextLabel: "Notify Authority" },
@@ -14,6 +15,7 @@ const STAGES = [
 ];
 
 export default function AuthorityDashboard() {
+  const { showToast } = useToast();
   const [grouped, setGrouped] = useState(null);
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -21,7 +23,6 @@ export default function AuthorityDashboard() {
   const [note, setNote] = useState("");
   const [photo, setPhoto] = useState(null);
   const [saving, setSaving] = useState(false);
-  const [advanceError, setAdvanceError] = useState("");
 
   async function load() {
     setLoading(true);
@@ -39,18 +40,17 @@ export default function AuthorityDashboard() {
     setAdvanceTarget({ report, stage });
     setNote("");
     setPhoto(null);
-    setAdvanceError("");
   }
 
   async function handleAdvance() {
     setSaving(true);
-    setAdvanceError("");
     try {
       await advanceStatus(advanceTarget.report._id, { note, resolutionPhoto: photo });
       setAdvanceTarget(null);
+      showToast("Status updated.");
       await load();
     } catch (err) {
-      setAdvanceError(err.response?.data?.message || "Could not update status.");
+      showToast(err.response?.data?.message || "Could not update status.", "error");
     } finally {
       setSaving(false);
     }
@@ -166,7 +166,6 @@ export default function AuthorityDashboard() {
               </label>
             </div>
           )}
-          {advanceError && <p className="text-sm text-red-600">{advanceError}</p>}
         </div>
       </Modal>
     </div>
