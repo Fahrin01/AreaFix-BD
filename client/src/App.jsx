@@ -21,6 +21,12 @@ import CompareAreas from "./pages/CompareAreas.jsx";
 import MapView from "./pages/MapView.jsx";
 import Profile from "./pages/Profile.jsx";
 import Notifications from "./pages/Notifications.jsx";
+import AdminDashboard from "./pages/admin/AdminDashboard.jsx";
+import ManageUsers from "./pages/admin/ManageUsers.jsx";
+import ManageAuthorities from "./pages/admin/ManageAuthorities.jsx";
+import ManageAreas from "./pages/admin/ManageAreas.jsx";
+import ManageCategories from "./pages/admin/ManageCategories.jsx";
+import ManageReports from "./pages/admin/ManageReports.jsx";
 
 export default function App() {
   return (
@@ -67,13 +73,61 @@ export default function App() {
             }
           />
 
+          <Route
+            path="/admin"
+            element={
+              <ProtectedRoute roles={["admin"]}>
+                <AdminDashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/users"
+            element={
+              <ProtectedRoute roles={["admin"]}>
+                <ManageUsers />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/authorities"
+            element={
+              <ProtectedRoute roles={["admin"]}>
+                <ManageAuthorities />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/areas"
+            element={
+              <ProtectedRoute roles={["admin"]}>
+                <ManageAreas />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/categories"
+            element={
+              <ProtectedRoute roles={["admin"]}>
+                <ManageCategories />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/reports"
+            element={
+              <ProtectedRoute roles={["admin"]}>
+                <ManageReports />
+              </ProtectedRoute>
+            }
+          />
+
           <Route path="/analytics" element={<Analytics />} />
           <Route path="/explore-areas" element={<ExploreAreas />} />
           <Route path="/areas/:name" element={<AreaDetails />} />
           <Route path="/compare-areas" element={<CompareAreas />} />
 
           <Route path="/map" element={<MapView />} />
-
           <Route
             path="/report"
             element={
@@ -83,18 +137,18 @@ export default function App() {
             }
           />
           <Route
-            path="/dashboard"
-            element={
-              <ProtectedRoute>
-                <Dashboard />
-              </ProtectedRoute>
-            }
-          />
-          <Route
             path="/notifications"
             element={
               <ProtectedRoute>
                 <Notifications />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/dashboard"
+            element={
+              <ProtectedRoute>
+                <Dashboard />
               </ProtectedRoute>
             }
           />
