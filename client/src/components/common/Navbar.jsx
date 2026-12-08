@@ -49,6 +49,7 @@ export default function Navbar() {
   const mobileOnly = isRegularUser ? "xl:hidden" : "md:hidden";
 
   const navLinks = [
+    ...(user ? [{ to: "/dashboard", label: "Dashboard" }] : []),
     { to: "/reports", label: "All Reports" },
     { to: "/map", label: "Map" },
     { to: "/explore-areas", label: "Explore Areas" },
@@ -75,9 +76,6 @@ export default function Navbar() {
         <div className={`${desktopOnly} items-center gap-3`}>
           {user ? (
             <>
-              <Link to="/dashboard" className="text-sm font-medium text-slate-600 hover:text-brand-700">
-                Dashboard
-              </Link>
               {isRegularUser && (
                 <Link
                   to="/report"
@@ -170,9 +168,6 @@ export default function Navbar() {
           ))}
           {user ? (
             <>
-              <Link to="/dashboard" className="block py-1 text-slate-700" onClick={() => setOpen(false)}>
-                Dashboard
-              </Link>
               {(user.role === "moderator" || user.role === "admin") && (
                 <Link to="/moderator" className="block py-1 text-slate-700" onClick={() => setOpen(false)}>
                   Moderation
