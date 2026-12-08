@@ -42,6 +42,12 @@ export default function Navbar() {
     navigate("/");
   }
 
+  // Regular users get an extra "Report a Problem" button, so their full
+  // menu needs a wider screen. Below that, the button sits by the menu icon.
+  const isRegularUser = user?.role === "user";
+  const desktopOnly = isRegularUser ? "hidden xl:flex" : "hidden md:flex";
+  const mobileOnly = isRegularUser ? "xl:hidden" : "md:hidden";
+
   const navLinks = [
     { to: "/reports", label: "All Reports" },
     { to: "/map", label: "Map" },
@@ -58,7 +64,7 @@ export default function Navbar() {
           AreaFix <span className="text-slate-800">BD</span>
         </Link>
 
-        <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600">
+        <nav className={`${desktopOnly} items-center gap-6 text-sm font-medium text-slate-600`}>
           {navLinks.map((link) => (
             <Link key={link.to} to={link.to} className="hover:text-brand-700">
               {link.label}
@@ -66,12 +72,20 @@ export default function Navbar() {
           ))}
         </nav>
 
-        <div className="hidden md:flex items-center gap-3">
+        <div className={`${desktopOnly} items-center gap-3`}>
           {user ? (
             <>
               <Link to="/dashboard" className="text-sm font-medium text-slate-600 hover:text-brand-700">
                 Dashboard
               </Link>
+              {isRegularUser && (
+                <Link
+                  to="/report"
+                  className="px-4 py-2 rounded-full bg-brand-600 text-white text-sm font-semibold whitespace-nowrap hover:bg-brand-700"
+                >
+                  Report a Problem
+                </Link>
+              )}
               {(user.role === "moderator" || user.role === "admin") && (
                 <Link to="/moderator" className="text-sm font-medium text-slate-600 hover:text-brand-700">
                   Moderation
@@ -120,19 +134,30 @@ export default function Navbar() {
                 to="/register"
                 className="px-4 py-2 rounded-full bg-brand-600 text-white text-sm font-semibold hover:bg-brand-700"
               >
-                Register
+                Report a Problem
               </Link>
             </>
           )}
         </div>
 
-        <button className="md:hidden p-2" onClick={() => setOpen((o) => !o)}>
-          <Menu className="w-6 h-6" />
-        </button>
+        <div className={`${mobileOnly} flex items-center gap-2`}>
+          {isRegularUser && (
+            <Link
+              to="/report"
+              onClick={() => setOpen(false)}
+              className="px-3 py-1.5 rounded-full bg-brand-600 text-white text-xs sm:text-sm font-semibold whitespace-nowrap hover:bg-brand-700"
+            >
+              Report a Problem
+            </Link>
+          )}
+          <button className="p-2" onClick={() => setOpen((o) => !o)}>
+            <Menu className="w-6 h-6" />
+          </button>
+        </div>
       </div>
 
       {open && (
-        <div className="md:hidden border-t border-slate-200 px-4 py-3 space-y-2">
+        <div className={`${mobileOnly} border-t border-slate-200 px-4 py-3 space-y-2`}>
           {navLinks.map((link) => (
             <Link
               key={link.to}
