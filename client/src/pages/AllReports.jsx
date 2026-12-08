@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { Search } from "lucide-react";
 import ProblemCard from "../components/problems/ProblemCard.jsx";
-import Loader from "../components/common/Loader.jsx";
+import { SkeletonGrid } from "../components/common/Skeleton.jsx";
 import EmptyState from "../components/common/EmptyState.jsx";
 import { getReports } from "../services/reportService.js";
 import { getCategories } from "../services/categoryService.js";
@@ -127,7 +127,7 @@ export default function AllReports() {
       </div>
 
       {loading ? (
-        <Loader label="Loading reports..." />
+        <SkeletonGrid count={9} />
       ) : reports.length === 0 ? (
         <EmptyState title="No reports match your filters" message="Try clearing a filter or searching a different term." />
       ) : (
