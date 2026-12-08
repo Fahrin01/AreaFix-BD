@@ -14,15 +14,33 @@ const STATUS_COLORS = {
 export default function ExploreAreas() {
   const [areas, setAreas] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+
+  function loadAreas() {
+    setLoading(true);
+    setError(false);
+    getAreaScores()
+      .then(setAreas)
+      .catch(() => setError(true))
+      .finally(() => setLoading(false));
+  }
 
   useEffect(() => {
-    getAreaScores().then((data) => {
-      setAreas(data);
-      setLoading(false);
-    });
+    loadAreas();
   }, []);
 
   if (loading) return <Loader label="Loading areas..." />;
+
+  if (error) {
+    return (
+      <div role="alert" className="max-w-lg mx-auto px-4 py-16 text-center text-slate-500">
+        <p>Couldn't load areas. Please make sure the server is running and try again.</p>
+        <button type="button" onClick={loadAreas} className="text-brand-700 font-medium mt-3">
+          Try again
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
