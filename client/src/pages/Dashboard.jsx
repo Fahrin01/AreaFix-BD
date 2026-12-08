@@ -5,6 +5,7 @@ import Loader from "../components/common/Loader.jsx";
 import StatCard from "../components/dashboard/StatCard.jsx";
 import ProblemChart from "../components/dashboard/ProblemChart.jsx";
 import AreaRanking from "../components/dashboard/AreaRanking.jsx";
+import MyAreaProblems from "../components/dashboard/MyAreaProblems.jsx";
 import ProblemCard from "../components/problems/ProblemCard.jsx";
 import { getOverview, getProblemDistribution, getAreaScores } from "../services/analyticsService.js";
 import { getReports } from "../services/reportService.js";
@@ -47,6 +48,8 @@ export default function Dashboard() {
         <StatCard label="Resolution Rate" value={`${overview.resolutionRate}%`} tone="brand" />
         <StatCard label="Most Common Problem" value={overview.mostCommonProblem || "—"} />
       </div>
+
+      {user?.role === "user" && <MyAreaProblems userArea={user.area} />}
 
       <div className="grid lg:grid-cols-2 gap-6 mb-8">
         <div className="bg-white border border-slate-200 rounded-xl p-5">
